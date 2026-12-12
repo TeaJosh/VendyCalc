@@ -1,23 +1,60 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { Info, RotateCcw, Sparkles, TrendingUp, SlidersHorizontal, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { CalculatorFields, type Fields } from '@/components/calculator-fields';
+import { CalculatorResults } from '@/components/calculator-results';
+import { calculate, dollars, example, inputNumber } from '@/lib/vending-calculator';
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [
+    { title: 'Vending Machine Profit Calculator' },
+    { name: 'description', content: 'Understand the profit, costs, and payback of one vending machine. A free, simple calculator with no sign-up.' },
+    { property: 'og:title', content: 'Vending Machine Profit Calculator' },
+    { property: 'og:description', content: 'Know what your vending machine really earns. Calculate monthly profit, break-even sales, and startup payback.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const [values, setValues] = useState<Fields>({});
+  const [name, setName] = useState('');
+  const [isExample, setIsExample] = useState(false);
+  const result = calculate(values);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  function change(key: string, value: string, percent: boolean) {
+    setIsExample(false);
+    setValues(prev => ({ ...prev, [key]: value === '' ? '' : String(inputNumber(value, percent)) }));
+  }
+  return <div className="min-h-screen">
+    <header className="border-b bg-card"><div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-8"><div className="flex items-center gap-2 text-[13px] font-medium"><TrendingUp size={18} className="text-primary" /> A little clarity. A better business.</div><span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex"><ShieldCheck size={14} /> Free to use. No sign-up.</span></div></header>
+    <main className="mx-auto max-w-[1120px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16">
+      <section className="mb-10">
+        <div className="mb-5 flex items-center gap-2 text-[10px] font-semibold tracking-[0.18em] text-primary"><span className="size-1.5 rounded-full bg-primary" /> KNOW YOUR NUMBERS</div>
+        <h1 className="max-w-[730px] text-[36px] leading-[1.15] font-semibold tracking-[-0.045em] sm:text-[49px]">Vending Machine<br className="hidden sm:block" /> Profit Calculator<span className="text-primary">.</span></h1>
+        <p className="mt-5 max-w-[575px] text-[14px] leading-7 text-muted-foreground">Check one machine at a time. Have more than one? Run each separately to see which ones earn and which ones don't.</p>
+      </section>
+      <div className="sticky top-0 z-20 -mx-5 mb-6 flex items-center justify-between border-y bg-card/95 px-5 py-3 backdrop-blur-sm lg:hidden"><span className="text-xs font-medium text-muted-foreground">Monthly profit</span><span data-testid="mobile-profit" className={`text-xl font-semibold tabular-nums ${result.profit < 0 ? 'text-destructive' : 'text-primary'}`}>{result.sales === 0 ? '—' : dollars(result.profit)}</span></div>
+      <div className="grid items-start gap-7 lg:grid-cols-[1.1fr_1fr]">
+        <section aria-labelledby="inputs-title">
+          <div className="mb-4 flex items-center justify-between gap-2"><h2 id="inputs-title" className="flex items-center gap-2 text-base font-semibold"><SlidersHorizontal size={17} className="text-primary" /> Your numbers</h2><div className="flex items-center gap-1"><Button variant="ghost" size="sm" disabled={!ready} onClick={() => {setValues({});setName('');setIsExample(false);}} className="text-muted-foreground"><RotateCcw size={13} />Clear all</Button><Button variant="outline" size="sm" disabled={!ready} onClick={() => {setValues(Object.fromEntries(Object.entries(example).map(([key,value]) => [key,String(value)])));setIsExample(true);}} className="border-primary/20 bg-secondary text-primary"><Sparkles size={13} />Try an example</Button></div></div>
+          <div className="mb-4 flex gap-2.5 rounded-lg border border-primary/10 bg-secondary/60 px-4 py-3"><Info size={15} className="mt-0.5 shrink-0 text-primary" /><p className="text-xs leading-5 text-muted-foreground">For shared costs like fuel or insurance, enter only this machine's share.</p></div>
+          <CalculatorFields values={values} onChange={change} />
+          <p className="mt-4 text-center text-[11px] text-muted-foreground">All costs are monthly, except startup costs. Blank fields count as 0.</p>
+        </section>
+        <aside className="lg:sticky lg:top-7" aria-labelledby="results-title">
+          <div className="mb-4 flex h-8 items-center justify-between"><h2 id="results-title" className="flex items-center gap-2 text-base font-semibold"><TrendingUp size={18} className="text-primary" /> Your results</h2><span className="flex items-center gap-1.5 text-[10px] text-muted-foreground"><span className="size-1.5 rounded-full bg-primary" /> Updates as you type</span></div>
+          <div className="rounded-xl border bg-card p-5 shadow-xs sm:p-6"><label htmlFor="machine-name" className="mb-2 block text-xs font-medium">Machine name or location <span className="ml-1 font-normal text-muted-foreground">(optional)</span></label><Input id="machine-name" placeholder="e.g. Office lobby" value={name} onChange={e => setName(e.target.value)} className="h-11 rounded-lg bg-background/60 shadow-none" />
+            <CalculatorResults result={result} name={name} isExample={isExample} />
+          </div>
+          <div className="mt-4 flex gap-2.5 px-1"><Info size={14} className="mt-0.5 shrink-0 text-muted-foreground" /><p className="text-[11px] leading-5 text-muted-foreground">Estimates only. Excludes income taxes. Enter sales without sales tax.</p></div>
+        </aside>
+      </div>
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-[11px] text-muted-foreground"><span>One machine. Clear numbers. Better decisions.</span><span>Made for the people keeping things stocked.</span></footer>
+    </main>
+  </div>;
 }

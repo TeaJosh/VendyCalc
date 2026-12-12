@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Calculator architecture
+- Keep financial formulas and input normalization in `src/lib/vending-calculator.ts`, separate from UI, to make every calculation independently testable.
+- Keep the single-page experience at `src/routes/index.tsx`; field groups and result presentation belong in `src/components` to keep the route focused on session state.
+- Use only ephemeral React state for calculator inputs; the product intentionally has no persistence or connected services.
