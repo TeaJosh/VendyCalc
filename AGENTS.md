@@ -33,3 +33,6 @@ use the editor.
 - Keep financial formulas and input normalization in `src/lib/vending-calculator.ts`, separate from UI, to make every calculation independently testable.
 - Keep the single-page experience at `src/routes/index.tsx`; field groups and result presentation belong in `src/components` to keep the route focused on session state.
 - Use only ephemeral React state for calculator inputs; the product intentionally has no persistence or connected services.
+
+- Keep print output in a data-driven `src/components/calculator-print-report.tsx` with print-only styling, so collapsed sections never omit inputs from the report.
+- Keep financial result-message priorities and missing-section rules beside the formulas, so screen and print results use the same tested rules.

@@ -43,20 +43,20 @@ export function CalculatorFields({ values, onChange }: { values: Fields; onChang
       <AccordionTrigger className="px-5 py-4 hover:no-underline focus-visible:outline-primary">
         <span className="flex min-w-0 items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary"><group.icon size={18} strokeWidth={1.7} /></span>
-          <span><span className="block text-[15px] font-semibold">{group.title}</span><span className="mt-0.5 block text-xs font-normal text-muted-foreground">{group.subtitle}</span></span>
+          <span><span className="block text-base font-semibold">{group.title}</span><span className="mt-0.5 block text-sm font-normal text-muted-foreground">{group.subtitle}</span></span>
         </span>
-        <span className="ml-auto mr-4 text-[10px] font-medium tracking-widest text-muted-foreground">0{index + 1}</span>
+        <span className="ml-auto mr-4 text-sm font-medium tracking-widest text-muted-foreground">0{index + 1}</span>
       </AccordionTrigger>
       <AccordionContent className="border-t px-5 pt-5 pb-5">
         <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
           {group.fields.map(field => <div key={field.key} className={group.id === 'sales' ? 'sm:col-span-2' : ''}>
             <div className="mb-2 flex items-center gap-1.5">
-              <label htmlFor={field.key} className="text-xs font-medium">{field.label}</label>
+              <label htmlFor={field.key} className="text-base font-medium">{field.label}</label>
               <Popover><PopoverTrigger asChild><button type="button" aria-label={`About ${field.label}`} className="rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-primary"><Info size={13} /></button></PopoverTrigger><PopoverContent side="top" className="text-sm leading-relaxed">{field.tip}</PopoverContent></Popover>
             </div>
             <div className="relative">
               {field.unit === '$' && <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted-foreground">$</span>}
-              <Input id={field.key} type="number" inputMode="decimal" min="0" max={field.unit === '%' ? 100 : undefined} step="any" placeholder="0" value={values[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value, field.unit === '%')} className={`h-11 rounded-lg bg-background/60 shadow-none tabular-nums ${field.unit === '$' ? 'pl-8' : 'pr-8'}`} />
+              <Input id={field.key} type="number" inputMode="decimal" min="0" max={field.unit === '%' ? 100 : undefined} step="any" placeholder="0" value={values[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value, field.unit === '%')} className={`h-12 text-base md:text-base rounded-lg bg-background/60 shadow-none tabular-nums ${field.unit === '$' ? 'pl-8' : 'pr-8'}`} />
               {field.unit === '%' && <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-muted-foreground">%</span>}
             </div>
           </div>)}

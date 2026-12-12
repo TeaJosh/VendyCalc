@@ -1,4 +1,4 @@
 # Current work
-- [x] Build the calculator layout and input controls.
-- [x] Connect financial formulas and result displays.
-- [x] Verify automated cases and desktop/mobile interactions.
+- [x] Increase readability and fit sticky results to short desktop screens.
+- [x] Add revised financial messages, missing-section warnings, and printable report.
+- [ ] Verify financial rules, desktop/mobile interactions, and print output.

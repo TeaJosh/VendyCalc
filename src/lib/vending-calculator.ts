@@ -26,3 +26,21 @@ export type CalculatorResult = ReturnType<typeof calculate>;
 export const dollars = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Object.is(value, -0) ? 0 : value);
 export const percentage = (value: number) => new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 }).format(value);
 export const months = (value: number) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value)} months`;
+
+/** Missing means never entered (or cleared), not an explicitly entered zero. */
+export function missingCostSections(input: CalculatorInput): string[] {
+  const sections = [
+    ['product', ['product', 'spoilage']],
+    ['fees', ['commission', 'cashless', 'processing', 'readerFee']],
+    ['operating', ['fuel', 'labor', 'electricity', 'repairs', 'insurance', 'financing']],
+    ['startup', ['machine', 'delivery', 'installation', 'readerPurchase', 'inventory', 'permits']],
+  ] as const;
+  return sections.filter(([, keys]) => keys.every(key => input[key] === undefined || String(input[key]).trim() === '')).map(([label]) => label);
+}
+export function resultMessages(result: CalculatorResult, missing: string[]) {
+  return {
+    breakEven: result.variableRate >= 1 ? 'Cannot break even.' : result.monthlyCosts === 0 ? 'Add monthly costs to see break-even.' : dollars(result.breakEven ?? 0),
+    payback: result.startup === 0 ? 'Add startup costs to see payback.' : result.profit <= 0 ? 'Does not pay back.' : months(result.payback ?? 0),
+    warning: missing.length ? `No ${new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' }).format(missing)} costs entered. Profit may look higher than it really is.` : null,
+  };
+}
