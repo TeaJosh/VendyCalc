@@ -44,3 +44,21 @@ export function resultMessages(result: CalculatorResult, missing: string[]) {
     warning: missing.length ? `No ${new Intl.ListFormat('en-US', { style: 'long', type: 'conjunction' }).format(missing)} costs entered. Profit may look higher than it really is.` : null,
   };
 }
+
+/** Payoff targets do not depend on entered sales. Invalid months never produce a target. */
+export function payoffMonths(value: string | number): number | null {
+  if (String(value).trim() === '') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1 && number <= 120 ? number : null;
+}
+export function calculatePayoff(result: CalculatorResult, monthsValue: string | number, price: string | number, salesEntered: boolean) {
+  const months = payoffMonths(monthsValue);
+  const message = months === null ? 'Enter a whole number from 1 to 120' : result.variableRate >= 1 ? 'Cannot pay off at these rates.' : result.startup === 0 ? 'Add startup costs to see your payoff target.' : null;
+  const target = message === null && months !== null ? (result.monthlyCosts + result.startup / months) / (1 - result.variableRate) : null;
+  const itemPrice = inputNumber(price);
+  return { months, message, target, itemsPerDay: target !== null && itemPrice > 0 ? target / itemPrice / 30.4 : null, difference: target !== null && salesEntered ? result.sales - target : null };
+}
+export type PayoffResult = ReturnType<typeof calculatePayoff>;
+export function payoffComparison(difference: number): string {
+  return `You're ${dollars(Math.abs(difference))} ${difference >= 0 ? 'above target' : 'short of target'}`;
+}

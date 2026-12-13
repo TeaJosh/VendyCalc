@@ -20,14 +20,13 @@ export function CalculatorResults({ result, name, isExample, missing = [] }: { r
       <Metric title="Monthly sales" value={dollars(result.sales)} />
       <Metric title="Total monthly costs" value={dollars(result.costs)} />
       <Metric title="Monthly dollar costs" value={dollars(result.monthlyCosts)} />
-      <Metric title="Variable cost rate" value={percentage(result.variableRate)} />
+      <Metric title="Costs that rise with sales" value={percentage(result.variableRate)} />
       <Metric title="Yearly profit" value={dollars(result.yearly)} loss={loss} />
-      <Metric title="Break-even sales" value={messages.breakEven} />
+      <Metric title="Sales to cover monthly costs" value={messages.breakEven} />
     </dl>
     <section className="py-5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Wallet size={15} className="text-primary" /> Startup & payback</h3><dl className="mt-4 space-y-3"><Row title="Startup total" value={dollars(result.startup)} /><Row title="Payback period" value={messages.payback} /><Row title="First-month cash" value={dollars(result.firstMonthCash)} /></dl><p className="mt-3 flex gap-1.5 text-sm leading-5 text-muted-foreground"><Info size={12} className="mt-0.5 shrink-0" /> First-month cash excludes product cost and spoilage.</p></section>
     <section className="border-t pt-5"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Where your money goes</h3><span className="text-sm text-muted-foreground">Monthly expenses</span></div>
       {result.expenses.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Add costs to see your expense breakdown.</p> : <ul className="mt-4 space-y-3.5" aria-label="Expense breakdown">{result.expenses.map((expense, index) => <li key={expense.label}><div className="mb-1.5 flex items-center justify-between gap-3 text-sm"><span className="text-muted-foreground">{expense.label}</span><span className="font-medium tabular-nums">{dollars(expense.amount)}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${index === 0 ? 'bg-primary' : 'bg-primary/45'}`} style={{ width: `${expense.amount / (result.expenses[0]?.amount || 1) * 100}%` }} /></div></li>)}</ul>}
-      <dl className="mt-5 border-t pt-3"><Row title="Variable cost rate" value={percentage(result.variableRate)} /></dl>
     </section>
   </div>;
 }

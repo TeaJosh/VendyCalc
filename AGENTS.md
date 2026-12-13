@@ -36,3 +36,5 @@ use the editor.
 
 - Keep print output in a data-driven `src/components/calculator-print-report.tsx` with print-only styling, so collapsed sections never omit inputs from the report.
 - Keep financial result-message priorities and missing-section rules beside the formulas, so screen and print results use the same tested rules.
+
+- Keep payoff target math and month validation in the pure calculator module; share its result through the screen and print summary in `src/components/calculator-payoff.tsx` to prevent inconsistent targets.
