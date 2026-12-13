@@ -172,4 +172,13 @@
   .calculator-print-report .print-results { break-before: page; }
   .calculator-print-report li, .calculator-print-report dl > div { break-inside: avoid; }
   .calculator-print-report section { box-shadow: none; }
+  .calculator-print-report .print-results { margin-top: 0; }
+  .calculator-print-report .print-results .mt-5 { margin-top: 12px; }
+  .calculator-print-report .print-results .py-5 { padding-block: 12px; }
+  .calculator-print-report .print-results .pt-5 { padding-top: 12px; }
+  .calculator-print-report .print-results .pb-5 { padding-bottom: 12px; }
+  .calculator-print-report .print-results .p-6 { padding: 16px; }
+  .calculator-print-report .print-results .gap-y-5 { row-gap: 12px; }
+  .calculator-print-report .print-results li + li { margin-top: 10px; }
+  .calculator-print-report .print-results .space-y-3 > :not(:last-child) { margin-bottom: 8px; }
 }
