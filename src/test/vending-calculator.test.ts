@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculate, dollars, example, inputNumber, missingCostSections, resultMessages } from '@/lib/vending-calculator';
+import { calculate, calculatePayoff, payoffMonths, payoffComparison, dollars, example, inputNumber, missingCostSections, resultMessages } from '@/lib/vending-calculator';
 
 describe('single-machine calculations', () => {
   const result = calculate(example);
@@ -43,4 +43,31 @@ describe('revised result rules', () => {
   it('example has no missing cost sections', () => expect(missingCostSections(example)).toEqual([]));
   it('warning lists missing sections below profit', () => expect(resultMessages(calculate({ sales: 100 }), ['product', 'operating']).warning).toBe('No product and operating costs entered. Profit may look higher than it really is.'));
   it('complete cost sections have no warning', () => expect(resultMessages(calculate(example), []).warning).toBeNull());
+});
+
+
+describe('VendyCalc payoff rules', () => {
+  const result = calculate(example);
+  it.each([[12, '$518.52', '7.6'], [9, '$654.32', '9.6'], [24, '$314.81', '4.6']] as const)('%s months matches requested target', (months, target, items) => {
+    const payoff = calculatePayoff(result, months, 2.25, true);
+    expect(dollars(payoff.target ?? NaN)).toBe(target);
+    expect(payoff.itemsPerDay?.toFixed(1)).toBe(items);
+  });
+  it('example profit remains $400.00', () => expect(dollars(result.profit)).toBe('$400.00'));
+  it('example is $481.48 above 12-month target', () => expect(payoffComparison(calculatePayoff(result, 12, 2.25, true).difference ?? NaN)).toBe("You're $481.48 above target"));
+  it('sales below target are short', () => expect(payoffComparison(-12.5)).toBe("You're $12.50 short of target"));
+  it('target does not require monthly sales', () => {
+    const payoff = calculatePayoff(calculate({ ...example, sales: '' }), 12, 2.25, false);
+    expect(dollars(payoff.target ?? NaN)).toBe('$518.52');
+    expect(payoff.difference).toBeNull();
+  });
+  it('entered zero sales shows short of target', () => expect(calculatePayoff(calculate({ ...example, sales: 0 }), 12, 2.25, true).difference).toBeLessThan(0));
+  it.each(['', '0', '121', '1.5', '-1', 'abc', 'Infinity'])('rejects invalid months %s', value => {
+    expect(payoffMonths(value)).toBeNull();
+    expect(calculatePayoff(result, value, 2.25, true)).toMatchObject({ target: null, itemsPerDay: null, difference: null, message: 'Enter a whole number from 1 to 120' });
+  });
+  it.each([1, 120, '9'])('accepts whole months %s', value => expect(payoffMonths(value)).toBe(Number(value)));
+  it('zero startup asks for startup costs', () => expect(calculatePayoff(calculate({ sales: 1000 }), 12, '', true)).toMatchObject({ target: null, message: 'Add startup costs to see your payoff target.' }));
+  it.each([0, 5])('variable rate at or above 100 percent cannot pay off', spoilage => expect(calculatePayoff(calculate({ product: 100, spoilage, machine: 100 }), 12, 2, false)).toMatchObject({ target: null, message: 'Cannot pay off at these rates.' }));
+  it.each(['', 0])('blank or zero item price hides items per day', price => expect(calculatePayoff(result, 12, price, true).itemsPerDay).toBeNull());
 });
