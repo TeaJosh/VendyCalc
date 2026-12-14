@@ -1,4 +1,4 @@
 # Current work
-- [x] Apply VendyCalc branding using the supplied logo and icon.
-- [x] Add payoff months, sales target, item counts, and clearer result explanations.
-- [x] Include payoff details in printing and verify calculations and phone/desktop behavior.
+- [ ] Simplify layout and earn-back wording.
+- [ ] Add owner tools and optional sales tax with tested calculations.
+- [ ] Compact the report and verify desktop, phone, and print behavior.

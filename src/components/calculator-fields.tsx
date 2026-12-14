@@ -5,7 +5,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 
 export const groups = [
   { id: 'sales', title: 'Sales', subtitle: 'What comes in', icon: Banknote, fields: [
-    { key: 'sales', label: 'Monthly sales revenue', unit: '$', tip: 'Total sales from this machine in one month, without sales tax.' },
+    { key: 'sales', label: 'Sales revenue', unit: '$', tip: 'Sales from this machine for the selected period. Use the sales tax option if your sales include tax.' },
   ] },
   { id: 'product', title: 'Product costs', subtitle: 'Stock & spoilage', icon: Package, fields: [
     { key: 'product', label: 'Product cost', unit: '%', tip: 'The share of sales spent buying products to sell.' },
@@ -15,6 +15,7 @@ export const groups = [
     { key: 'commission', label: 'Location commission', unit: '%', tip: 'The share of total sales paid to your location owner.' },
     { key: 'cashless', label: 'Cashless share', unit: '%', tip: 'The share of sales paid by card or another cashless method.' },
     { key: 'processing', label: 'Card processing', unit: '%', tip: 'The processing rate charged on cashless sales only.' },
+    { key: 'locationFee', label: 'Flat location fee per month ($)', unit: '$', tip: 'A fixed monthly payment to the location owner, in addition to any commission.' },
     { key: 'readerFee', label: 'Card reader monthly fee', unit: '$', tip: 'The fixed monthly fee for your card reader.' },
   ] },
   { id: 'operating', title: 'Operating costs', subtitle: 'Keeping it running', icon: Wrench, fields: [
@@ -32,6 +33,12 @@ export const groups = [
     { key: 'readerPurchase', label: 'Card reader purchase', unit: '$', tip: 'One-time cost to buy the card reader.' },
     { key: 'inventory', label: 'Initial inventory', unit: '$', tip: 'Upfront cost of the first stock of products.' },
     { key: 'permits', label: 'Permits', unit: '$', tip: 'One-time permit and licensing costs.' },
+  ] },
+  { id: 'owner', title: 'Owner tools', subtitle: 'Your time & startup recovery', icon: Wrench, fields: [
+    { key: 'earnedBack', label: 'Already earned back ($)', unit: '$', tip: 'Startup cost already recovered. This reduces only the remaining earn-back balance.' },
+    { key: 'visits', label: 'Restock visits', unit: 'count', tip: 'Number of restock visits per month. Used for profit per visit, not deducted as an expense.' },
+    { key: 'hours', label: 'Hours spent', unit: 'count', tip: 'Hours spent on this machine per month. Used for profit per hour, not deducted as an expense.' },
+    { key: 'targetProfit', label: 'Target monthly profit ($)', unit: '$', tip: 'Optional profit to keep when calculating the highest commission you can afford. Blank means zero.' },
   ] },
 ] satisfies { id: string; title: string; subtitle: string; icon: LucideIcon; fields: { key: string; label: string; unit: string; tip: string }[] }[];
 export type FieldKey = typeof groups[number]['fields'][number]['key'];
