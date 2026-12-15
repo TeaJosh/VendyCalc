@@ -38,3 +38,6 @@ use the editor.
 - Keep financial result-message priorities and missing-section rules beside the formulas, so screen and print results use the same tested rules.
 
 - Keep payoff target math and month validation in the pure calculator module; share its result through the screen and print summary in `src/components/calculator-payoff.tsx` to prevent inconsistent targets.
+
+- Normalize weekly sales and optional included tax in the pure calculator module; use its remaining-startup balance and scenarios everywhere to keep screen and report consistent.
+- Keep sales-period and tax controls in `src/components/calculator-options.tsx`; they edit only session state and must not change finances when blank or off.

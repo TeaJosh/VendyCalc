@@ -14,7 +14,7 @@ export function calculate(input: CalculatorInput) {
   const product = sales * rate('product');
   const spoilage = product * rate('spoilage');
   const commission = sales * rate('commission');
-  const processing = sales * rate('cashless') * rate('processing') + taxRate;
+  const processing = sales * rate('cashless') * rate('processing');
   const monthlyItems = [ ['locationFee', 'Flat location fee'], ['readerFee', 'Card reader fee'], ['fuel', 'Fuel'], ['labor', 'Labor'], ['electricity', 'Electricity'], ['repairs', 'Repairs'], ['insurance', 'Insurance'], ['financing', 'Machine financing'] ] as const;
   const monthlyCosts = monthlyItems.reduce((sum, [key]) => sum + n(key), 0);
   const costs = product + spoilage + commission + processing + tax + monthlyCosts;
@@ -76,3 +76,8 @@ export function salesScenarios(result: CalculatorResult) {
     return { factor, sales, profit, earnBack };
   });
 }
+
+export function commissionMessage(rate: number | null): string {
+  return rate === null ? 'Enter sales to see this.' : rate < 0 ? 'Target not reachable' : new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rate);
+}
+export function canPrintResults(result: CalculatorResult): boolean { return result.sales > 0; }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowUpRight, CircleCheck, TrendingUp, Wallet, Info } from 'lucide-react';
-import { dollars, percentage, resultMessages, salesScenarios, type CalculatorResult } from '@/lib/vending-calculator';
+import { commissionMessage, dollars, percentage, resultMessages, salesScenarios, type CalculatorResult } from '@/lib/vending-calculator';
 
 export function CalculatorResults({ result, name, isExample, missing = [], children }: { result: CalculatorResult; name: string; isExample: boolean; missing?: string[]; children?: ReactNode }) {
   if (result.sales === 0) return <>
@@ -29,7 +29,7 @@ export function CalculatorResults({ result, name, isExample, missing = [], child
     </dl>
     <section className="py-5"><h3 className="flex items-center gap-2 text-sm font-semibold"><Wallet size={15} className="text-primary" /> Startup & earn-back</h3><dl className="mt-4 space-y-3"><Row title="Startup total" value={dollars(result.startup)} /><Row title="Earn-back time" value={messages.payback} /><Row title="Remaining startup cost" value={dollars(result.remainingStartup)} /><Row title="First-month cash" value={dollars(result.firstMonthCash)} /></dl><p className="mt-3 flex gap-1.5 text-sm leading-5 text-muted-foreground"><Info size={12} className="mt-0.5 shrink-0" /> First-month cash excludes product cost and spoilage.</p></section>
     <section className="border-t py-5"><h3 className="text-base font-semibold">Owner insights</h3><dl className="mt-3 space-y-3">
-      <Row title="Highest commission you can afford" value={result.maxCommission === null ? 'Enter sales to see this.' : result.maxCommission < 0 ? 'Target not reachable' : percentage(result.maxCommission)} />
+      <Row title="Highest commission you can afford" value={commissionMessage(result.maxCommission)} />
       {result.profitPerVisit !== null && <Row title="Profit per restock visit" value={dollars(result.profitPerVisit)} />}
       {result.profitPerHour !== null && <Row title="Profit per hour" value={dollars(result.profitPerHour)} />}
     </dl><p className="mt-3 text-sm leading-6 text-muted-foreground">Commission capacity leaves room for your target monthly profit, before the currently entered commission.</p></section>

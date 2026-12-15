@@ -9,14 +9,14 @@ import logo from '@/assets/vendycalc-logo.png.asset.json';
 import { CalculatorOptions } from '@/components/calculator-options';
 import { CalculatorPayoff } from '@/components/calculator-payoff';
 import { CalculatorResults } from '@/components/calculator-results';
-import { calculate, calculatePayoff, dollars, example, inputNumber, missingCostSections } from '@/lib/vending-calculator';
+import { calculate, calculatePayoff, canPrintResults, dollars, example, inputNumber, missingCostSections } from '@/lib/vending-calculator';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
     { title: 'VendyCalc' },
     { name: 'description', content: 'See what one vending machine makes and what it takes to earn back your startup cost. Free, with no sign-up.' },
     { property: 'og:title', content: 'VendyCalc' },
-    { property: 'og:description', content: 'Know what your vending machine really earns. Calculate monthly profit, break-even sales, and startup payback.' },
+    { property: 'og:description', content: 'Know what your vending machine really earns. Calculate monthly profit, break-even sales, and startup earn-back targets.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ] }),
@@ -66,7 +66,7 @@ function Index() {
             <CalculatorPayoff payoff={payoff} selected={selectedMonths} custom={customMonths} price={price} ready={ready} onSelect={months => { setSelectedMonths(months); setCustomMonths(''); }} onCustom={value => { setCustomMonths(value); setSelectedMonths(null); }} onPrice={value => setPrice(value === '' ? '' : String(inputNumber(value)))} />
             </CalculatorResults>
           </div>
-          <Button variant="outline" disabled={!ready || result.sales <= 0} onClick={() => window.print()} className="mt-4 h-11 w-full text-base"><Printer size={17} />Print / save results</Button>
+          <Button variant="outline" disabled={!ready || !canPrintResults(result)} onClick={() => window.print()} className="mt-4 h-11 w-full text-base"><Printer size={17} />Print / save results</Button>
           <p className="mt-2 text-sm leading-5 text-muted-foreground">Choose “Save as PDF” in your browser’s print dialog.</p>
           <details className="mt-5 rounded-xl border bg-card p-4"><summary className="cursor-pointer text-base font-semibold">How is this calculated?</summary><div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground"><p>Monthly profit is sales minus product costs, spoilage, location commission, card processing, included sales tax when enabled, and monthly dollar costs. Startup costs are separate.</p><p>Costs that rise with sales combine your product and spoilage rates, location commission, card processing on the cashless share of sales, and included sales tax when enabled.</p><p>Your earn-back target covers monthly dollar costs plus an equal share of the remaining startup cost each month. Already earned back reduces that remaining balance, never below zero. We divide that total by the share of each sale left after costs that rise with sales.</p><p>Sales to cover monthly costs use the same calculation without startup costs. Earn-back time uses your entered monthly profit to estimate how long the remaining startup cost takes to recover.</p><p>Items a day divide the target by the average item price and 30.4 days. These are estimates, not guarantees.</p></div></details>
           <div className="mt-4 flex gap-2.5 px-1"><Info size={14} className="mt-0.5 shrink-0 text-muted-foreground" /><p className="text-sm leading-5 text-muted-foreground">Estimates only. Excludes income taxes. Use the sales tax option if your sales include tax.</p></div>
