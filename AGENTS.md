@@ -41,3 +41,7 @@ use the editor.
 
 - Normalize weekly sales and optional included tax in the pure calculator module; use its remaining-startup balance and scenarios everywhere to keep screen and report consistent.
 - Keep sales-period and tax controls in `src/components/calculator-options.tsx`; they edit only session state and must not change finances when blank or off.
+
+- Keep reserve, budget, margin-target, improvement, and period-summary rules in the pure calculator module so screen and print share the same financial decisions without modifying base profit or startup totals.
+- Keep numeric editing in CalculatorNumberInput with canonical unformatted session values, so commas and mobile keypads never change calculation values.
+- Keep Clear all recovery as an in-memory session snapshot, so Undo restores inputs and target settings without persistence.

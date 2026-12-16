@@ -87,7 +87,7 @@
   --secondary-foreground: oklch(0.43 0.12 150);
   --muted: oklch(0.968 0.007 247.896);
   --muted-foreground: oklch(0.40 0.014 170);
-  --accent: oklch(0.96 0.015 150);
+  --accent: var(--secondary);
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
@@ -178,4 +178,10 @@
   .calculator-print-report .text-2xl, .calculator-print-report .text-lg { font-size: 12pt; }
   .calculator-print-report .text-sm, .calculator-print-report .text-base { font-size: 9pt; line-height: 1.25; }
   .calculator-print-report p, .calculator-print-report dl > div { break-inside: avoid; }
+}
+
+@media print {
+  .calculator-print-report .print-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+  .calculator-print-report .print-insights > div { break-inside: avoid; }
+  .calculator-print-report .report-footnote { break-inside: avoid; }
 }

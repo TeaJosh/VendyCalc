@@ -1,5 +1,5 @@
-import { Info, Banknote, Package, CreditCard, Wrench, Flag, type LucideIcon } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Info, Wallet, Banknote, Package, CreditCard, Wrench, Flag, type LucideIcon } from 'lucide-react';
+import { CalculatorNumberInput } from '@/components/calculator-number-input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
@@ -40,12 +40,21 @@ export const groups = [
     { key: 'hours', label: 'Hours spent', unit: 'count', tip: 'Hours spent on this machine per month. Used for profit per hour, not deducted as an expense.' },
     { key: 'targetProfit', label: 'Target monthly profit ($)', unit: '$', tip: 'Optional profit to keep when calculating the highest commission you can afford. Blank means zero.' },
   ] },
+  { id: 'reserve', title: 'Emergency reserve', subtitle: 'Optional cash cushion', icon: Banknote, fields: [
+    { key: 'reserveGoal', label: 'Reserve goal ($)', unit: '$', tip: 'The cash cushion you want to keep available. Separate from startup costs and expenses.' },
+    { key: 'reserveSaved', label: 'Already set aside ($)', unit: '$', tip: 'Cash already available toward your reserve goal.' },
+    { key: 'reserveAddition', label: 'Add per month ($)', unit: '$', tip: 'Cash to set aside each month until your reserve goal is reached.' },
+  ] },
+  { id: 'budget', title: 'Budget check', subtitle: 'Optional starting budget', icon: Wallet, fields: [
+    { key: 'budget', label: 'My starting budget ($)', unit: '$', tip: 'Compare your available starting cash with startup costs plus your reserve goal.' },
+    { key: 'targetMargin', label: 'Target margin (%)', unit: '%', tip: 'Optional profit share of sales you want to keep, before reserve savings.' },
+  ] },
 ] satisfies { id: string; title: string; subtitle: string; icon: LucideIcon; fields: { key: string; label: string; unit: string; tip: string }[] }[];
 export type FieldKey = typeof groups[number]['fields'][number]['key'];
 export type Fields = Record<string, string>;
 
 export function CalculatorFields({ values, onChange }: { values: Fields; onChange: (key: string, value: string, percent: boolean) => void }) {
-  return <Accordion type="multiple" defaultValue={groups.map(g => g.id)} className="space-y-3">
+  return <Accordion type="multiple" defaultValue={['sales', 'product', 'fees']} className="space-y-4">
     {groups.map((group, index) => <AccordionItem value={group.id} key={group.id} className="overflow-hidden rounded-xl border bg-card shadow-xs">
       <AccordionTrigger className="px-5 py-4 hover:no-underline focus-visible:outline-primary">
         <span className="flex min-w-0 items-center gap-3">
@@ -55,17 +64,19 @@ export function CalculatorFields({ values, onChange }: { values: Fields; onChang
         <span className="ml-auto mr-4 text-sm font-medium tracking-widest text-muted-foreground">0{index + 1}</span>
       </AccordionTrigger>
       <AccordionContent className="border-t px-5 pt-5 pb-5">
+        {group.id === 'reserve' && <p className="mb-4 text-base leading-7 text-muted-foreground">Cash for repairs, early restocking or surprise parts.</p>}
         <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
           {group.fields.map(field => <div key={field.key} className={group.id === 'sales' ? 'sm:col-span-2' : ''}>
             <div className="mb-2 flex items-center gap-1.5">
               <label htmlFor={field.key} className="text-base font-medium">{field.label}</label>
-              <Popover><PopoverTrigger asChild><button type="button" aria-label={`About ${field.label}`} className="rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-primary"><Info size={13} /></button></PopoverTrigger><PopoverContent side="top" className="text-sm leading-relaxed">{field.tip}</PopoverContent></Popover>
+              <Popover><PopoverTrigger asChild><button type="button" aria-label={`About ${field.label}`} className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-primary"><Info size={17} /></button></PopoverTrigger><PopoverContent side="top" className="text-sm leading-relaxed">{field.tip}</PopoverContent></Popover>
             </div>
             <div className="relative">
               {field.unit === '$' && <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted-foreground">$</span>}
-              <Input id={field.key} type="number" inputMode="decimal" min="0" max={field.unit === '%' ? 100 : undefined} step="any" placeholder="0" value={values[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value, field.unit === '%')} className={`h-12 text-base md:text-base rounded-lg bg-background/60 shadow-none tabular-nums ${field.unit === '$' ? 'pl-8' : 'pr-8'}`} />
+              <CalculatorNumberInput id={field.key} placeholder="0" percent={field.unit === '%'} value={values[field.key] ?? ''} onValue={value => onChange(field.key, value, field.unit === '%')} className={`h-12 text-base md:text-base rounded-lg bg-background/60 shadow-none tabular-nums ${field.unit === '$' ? 'pl-8' : 'pr-8'}`} />
               {field.unit === '%' && <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm text-muted-foreground">%</span>}
             </div>
+            {field.key === 'labor' && <p className="mt-2 text-sm leading-6 text-muted-foreground">Include driving and restocking time.</p>}
           </div>)}
         </div>
       </AccordionContent>

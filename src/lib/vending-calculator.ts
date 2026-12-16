@@ -2,7 +2,7 @@
 export type CalculatorInput = Record<string, string | number>;
 export const example: CalculatorInput = { sales: 1000, product: 40, spoilage: 5, commission: 10, cashless: 50, processing: 6, readerFee: 10, fuel: 20, repairs: 20, machine: 2000, delivery: 200 };
 export function inputNumber(value: string | number | undefined, percent = false): number {
-  const number = Number(value ?? 0);
+  const number = Number(typeof value === 'string' ? value.replace(/,/g, '') : value ?? 0);
   return Number.isFinite(number) ? Math.min(percent ? 100 : Infinity, Math.max(0, number)) : 0;
 }
 export function calculate(input: CalculatorInput) {
@@ -81,3 +81,57 @@ export function commissionMessage(rate: number | null): string {
   return rate === null ? 'Enter sales to see this.' : rate < 0 ? 'Target not reachable' : new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rate);
 }
 export function canPrintResults(result: CalculatorResult): boolean { return result.sales > 0; }
+
+/** Presentation conversion never changes the monthly financial model. */
+export function periodSummary(result: CalculatorResult, weekly: boolean) {
+  const factor = weekly ? 12 / 52 : 1;
+  return { label: weekly ? 'Weekly' : 'Monthly', sales: result.sales * factor, costs: result.costs * factor, profit: result.profit * factor };
+}
+export function reserveTools(result: CalculatorResult, input: CalculatorInput) {
+  const goal = inputNumber(input['reserveGoal']);
+  const remaining = Math.max(goal - inputNumber(input['reserveSaved']), 0);
+  const addition = inputNumber(input['reserveAddition']);
+  const active = goal > 0;
+  const funding = active && remaining > 0;
+  const availableProfit = result.profit - (funding ? addition : 0);
+  const adjustedPayback = result.remainingStartup === 0 ? 0 : availableProfit > 0 ? result.remainingStartup / availableProfit : null;
+  const budgetEntered = input['budget'] !== undefined && String(input['budget']).trim() !== '';
+  return { active, funding, remaining, cashToHave: result.startup + goal, fundingMonths: funding && addition > 0 ? Math.ceil(remaining / addition) : null,
+    status: !active ? null : !funding ? 'Reserve goal reached' : addition > 0 ? months(Math.ceil(remaining / addition)) : 'Add a monthly amount to see when you will reach your reserve goal.',
+    availableProfit, adjustedPayback, warning: funding && addition > result.profit ? 'Profit does not cover this reserve.' : null,
+    budgetBalance: budgetEntered ? inputNumber(input['budget']) - result.startup - goal : null };
+}
+export function targetMarginSales(result: CalculatorResult, input: CalculatorInput) {
+  const raw = input['targetMargin'];
+  if (raw === undefined || String(raw).trim() === '') return { target: null, message: 'Enter a target margin to see sales needed.' };
+  const denominator = 1 - result.variableRate - inputNumber(raw, true) / 100;
+  if (denominator <= 0) return { target: null, message: 'Target margin not reachable at these rates.' };
+  if (result.monthlyCosts === 0) return { target: null, message: `With no fixed monthly costs, positive sales have a ${percentage(1 - result.variableRate)} margin. Sales volume does not change it.` };
+  return { target: result.monthlyCosts / denominator, message: null };
+}
+export function longEarnBackWarning(value: number | null) {
+  return value !== null && value > 36 ? 'Earning back your startup cost takes more than 36 months.' : null;
+}
+export function improvementGains(result: CalculatorResult, input: CalculatorInput) {
+  return [
+    ...(inputNumber(input['product'], true) >= 5 ? [{ label: 'Cut product cost by 5 points', gain: result.sales * .05 * (1 + inputNumber(input['spoilage'], true) / 100) }] : []),
+    ...(inputNumber(input['commission'], true) >= 5 ? [{ label: 'Cut commission by 5 points', gain: result.sales * .05 }] : []),
+  ];
+}
+/** Comma-friendly editing keeps blanks and incomplete decimals intact. */
+export function normalizeEntry(raw: string, percent = false): string {
+  const value = raw.replace(/,/g, '');
+  if (value === '') return '';
+  if (!/^-?\d*\.?\d*$/.test(value)) return '';
+  if (value === '.') return '0.';
+  const number = Number(value);
+  if (number < 0) return '0';
+  if (percent && number > 100) return '100';
+  return value;
+}
+export function formatEntry(value: string): string {
+  if (!value) return '';
+  const [integer, decimal] = value.split('.');
+  return `${(integer ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${decimal === undefined ? '' : `.${decimal}`}`;
+}
+export const wholeItems = (value: number) => Math.ceil(value).toLocaleString('en-US');

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { CalculatorNumberInput } from '@/components/calculator-number-input';
 import type { Fields } from '@/components/calculator-fields';
 import { dollars, inputNumber } from '@/lib/vending-calculator';
 
@@ -12,7 +12,7 @@ export function CalculatorOptions({ values, ready, onChange }: { values: Fields;
     <label className="flex cursor-pointer items-center gap-3 text-base font-medium"><input type="checkbox" role="switch" aria-label="Sales tax option" checked={taxEnabled} disabled={!ready} onChange={e => onChange('taxEnabled', e.target.checked ? 'yes' : 'no')} className="size-5 accent-primary" />Sales tax (optional)</label>
     {taxEnabled && <div className="space-y-4 border-t pt-4">
       <div><p className="mb-2 text-base font-medium">Sales include tax?</p><div role="group" aria-label="Sales include tax?" className="flex gap-2">{['yes', 'no'].map(value => <Button key={value} aria-pressed={(values['taxIncluded'] ?? 'yes') === value} variant={(values['taxIncluded'] ?? 'yes') === value ? 'default' : 'outline'} onClick={() => onChange('taxIncluded', value)}>{value === 'yes' ? 'Yes' : 'No'}</Button>)}</div></div>
-      <div className="grid gap-4 sm:grid-cols-2">{[{ key: 'taxRate', label: 'Tax rate (%)' }, { key: 'taxShare', label: 'Taxable share of sales (%)' }].map(field => <div key={field.key}><label htmlFor={field.key} className="mb-2 block text-base font-medium">{field.label}</label><Input id={field.key} type="number" inputMode="decimal" min="0" max="100" step="any" placeholder="0" value={values[field.key] ?? ''} onChange={e => onChange(field.key, e.target.value, true)} className="h-12 text-base md:text-base" /></div>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2">{[{ key: 'taxRate', label: 'Tax rate (%)' }, { key: 'taxShare', label: 'Taxable share of sales (%)' }].map(field => <div key={field.key}><label htmlFor={field.key} className="mb-2 block text-base font-medium">{field.label}</label><CalculatorNumberInput id={field.key} percent placeholder="0" value={values[field.key] ?? ''} onValue={value => onChange(field.key, value, true)} className="h-12 text-base md:text-base" /></div>)}</div>
       {values['taxIncluded'] === 'no' && <p className="text-sm text-muted-foreground">No sales tax is subtracted from sales that exclude tax.</p>}
       <p className="text-sm leading-6 text-muted-foreground">Tax rules vary. Check your state's revenue department.</p>
     </div>}

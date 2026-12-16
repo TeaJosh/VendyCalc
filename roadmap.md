@@ -1,4 +1,4 @@
 # Current work
-- [x] Simplify layout and earn-back wording.
-- [x] Add owner tools and optional sales tax with tested calculations.
-- [x] Compact the report and verify desktop, phone, and print behavior.
+- [ ] Simplify Summary and Details, input formatting, and Clear all/Undo.
+- [ ] Add tested reserve, budget, and decision guidance tools.
+- [ ] Verify supplied figures, desktop/phone interactions, and two-page printing.
