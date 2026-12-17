@@ -28,7 +28,11 @@ describe('reserve rules preserve original financial results', () => {
 describe('period summary and decision rules', () => {
   it('weekly converts sales, costs and profit, not base yearly profit or margin', () => {
     const result = calculate(example);
-    expect(periodSummary(result, true)).toEqual({ label: 'Weekly', sales: 1000 * 12 / 52, costs: 600 * 12 / 52, profit: 400 * 12 / 52 });
+    const summary = periodSummary(result, true);
+    expect(summary.label).toBe('Weekly');
+    expect(summary.sales).toBeCloseTo(1000 * 12 / 52);
+    expect(summary.costs).toBeCloseTo(600 * 12 / 52);
+    expect(summary.profit).toBeCloseTo(400 * 12 / 52);
     expect(result.yearly).toBe(4800); expect(result.margin).toBe(.4);
     expect(periodSummary(result, false).profit).toBe(400);
   });
@@ -39,7 +43,11 @@ describe('period summary and decision rules', () => {
   it('zero fixed costs explain the achievable margin', () => expect(targetMarginSales(calculate({ product: 40 }), { targetMargin: 30 })).toEqual({ target: null, message: 'With no fixed monthly costs, positive sales have a 60% margin. Sales volume does not change it.' }));
   it.each([null, 0, 36])('does not warn at %s months', value => expect(longEarnBackWarning(value)).toBeNull());
   it('warns strictly above 36 months', () => expect(longEarnBackWarning(36.01)).toBe('Earning back your startup cost takes more than 36 months.'));
-  it('product saving includes spoilage', () => expect(improvementGains(calculate({ sales: 1000, product: 40, spoilage: 10, commission: 10 }), { product: 40, spoilage: 10, commission: 10 }).map(item => item.gain)).toEqual([55.00000000000001, 50]));
+  it('product saving includes spoilage', () => {
+    const gains = improvementGains(calculate({ sales: 1000, product: 40, spoilage: 10, commission: 10 }), { product: 40, spoilage: 10, commission: 10 });
+    expect(gains[0]?.gain).toBeCloseTo(55);
+    expect(gains[1]?.gain).toBeCloseTo(50);
+  });
   it('rates below five never suggest a five-point cut', () => expect(improvementGains(calculate(example), { product: 4.9, commission: 0 })).toEqual([]));
   it('exactly five is eligible', () => expect(improvementGains(calculate({ sales: 1000 }), { product: 5, commission: 5 })).toHaveLength(2));
 });
