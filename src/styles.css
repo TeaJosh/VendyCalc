@@ -166,22 +166,20 @@
   @page { size: A4; margin: 10mm; }
   html, body { background: var(--card); color: var(--foreground); }
   body { print-color-adjust: exact; }
-  .calculator-print-report { font-size: 9pt; line-height: 1.25; }
-  .calculator-print-report .report-section { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--border); }
-  .calculator-print-report .report-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 14px; margin-top: 8px; }
-  .calculator-print-report .report-metrics dt { color: var(--muted-foreground); }
-  .calculator-print-report .report-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 18px; margin-top: 6px; }
-  .calculator-print-report .report-expenses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 14px; margin-top: 5px; }
-  .calculator-print-report .mt-5 { margin-top: 8px; }
-  .calculator-print-report .mt-3 { margin-top: 5px; }
-  .calculator-print-report .mt-2 { margin-top: 4px; }
-  .calculator-print-report .text-2xl, .calculator-print-report .text-lg { font-size: 12pt; }
-  .calculator-print-report .text-sm, .calculator-print-report .text-base { font-size: 9pt; line-height: 1.25; }
-  .calculator-print-report p, .calculator-print-report dl > div { break-inside: avoid; }
-}
-
-@media print {
-  .calculator-print-report .print-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
-  .calculator-print-report .print-insights > div { break-inside: avoid; }
-  .calculator-print-report .report-footnote { break-inside: avoid; }
+  .calculator-print-report { font-size: 11pt; line-height: 1.25; }
+  .calculator-print-report .report-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .calculator-print-report .report-header img { width: 150px; height: auto; }
+  .calculator-print-report h1 { font-size: 16pt; font-weight: 600; }
+  .calculator-print-report h2 { font-size: 14pt; font-weight: 600; break-after: avoid; }
+  .calculator-print-report h3 { font-size: 11pt; font-weight: 600; margin-top: 8px; break-after: avoid; }
+  .calculator-print-report h4 { font-weight: 600; }
+  .calculator-print-report p { margin-top: 6px; break-inside: avoid; }
+  .calculator-print-report .report-name { font-weight: 600; overflow-wrap: anywhere; }
+  .calculator-print-report .report-profit { font-size: 24pt; font-weight: 600; margin: 6px 0 10px; }
+  .calculator-print-report .report-section { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .calculator-print-report .report-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 14px; margin-top: 8px; }
+  .calculator-print-report dl > div { break-inside: avoid; }
+  .calculator-print-report dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .calculator-print-report .report-scenarios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 6px; break-inside: avoid; }
+  .calculator-print-report .report-scenarios dl > div { margin-top: 5px; }
 }

@@ -1,4 +1,4 @@
 # Current work
-- [x] Simplify Summary and Details, input formatting, and Clear all/Undo.
-- [x] Add tested reserve, budget, and decision guidance tools.
-- [x] Verify supplied figures, desktop/phone interactions, and two-page printing.
+- [ ] Polish input placement, cash section, conditional balance, daily-item display, and explanations without changing formulas.
+- [ ] Regroup the labeled print report with large profit and at least 11pt text within two pages.
+- [ ] Verify supplied examples, weekly labels, desktop/phone presentation, and printed reports.

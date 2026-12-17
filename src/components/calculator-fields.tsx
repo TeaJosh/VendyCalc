@@ -39,6 +39,7 @@ export const groups = [
     { key: 'visits', label: 'Restock visits', unit: 'count', tip: 'Number of restock visits per month. Used for profit per visit, not deducted as an expense.' },
     { key: 'hours', label: 'Hours spent', unit: 'count', tip: 'Hours spent on this machine per month. Used for profit per hour, not deducted as an expense.' },
     { key: 'targetProfit', label: 'Target monthly profit ($)', unit: '$', tip: 'Optional profit to keep when calculating the highest commission you can afford. Blank means zero.' },
+    { key: 'targetMargin', label: 'Target margin (%)', unit: '%', tip: 'Optional profit share of sales you want to keep, before reserve savings.' },
   ] },
   { id: 'reserve', title: 'Emergency reserve', subtitle: 'Optional cash cushion', icon: Banknote, fields: [
     { key: 'reserveGoal', label: 'Reserve goal ($)', unit: '$', tip: 'The cash cushion you want to keep available. Separate from startup costs and expenses.' },
@@ -47,7 +48,6 @@ export const groups = [
   ] },
   { id: 'budget', title: 'Budget check', subtitle: 'Optional starting budget', icon: Wallet, fields: [
     { key: 'budget', label: 'My starting budget ($)', unit: '$', tip: 'Compare your available starting cash with startup costs plus your reserve goal.' },
-    { key: 'targetMargin', label: 'Target margin (%)', unit: '%', tip: 'Optional profit share of sales you want to keep, before reserve savings.' },
   ] },
 ] satisfies { id: string; title: string; subtitle: string; icon: LucideIcon; fields: { key: string; label: string; unit: string; tip: string }[] }[];
 export type FieldKey = typeof groups[number]['fields'][number]['key'];

@@ -59,3 +59,19 @@ describe('numeric entry and whole-item display', () => {
   it('required item counts round up', () => { expect(wholeItems(7.01)).toBe('8'); expect(wholeItems(7)).toBe('7'); expect(wholeItems(578.947)).toBe('579'); });
   it('money remains rounded to cents', () => expect(dollars(300)).toBe('$300.00'));
 });
+
+// Financial regression checks for the December 17 presentation-only polish.
+describe('polish example retains all financial results', () => {
+  const input = { ...example, reserveGoal: 900, reserveSaved: 300, reserveAddition: 50 };
+  const result = calculate(input);
+  it('reserve takes 12 months to fund', () => expect(reserveTools(result, input).fundingMonths).toBe(12));
+  it('available monthly profit is $350', () => expect(reserveTools(result, input).availableProfit).toBe(350));
+  it('adjusted earn-back displays 6.3 months', () => expect(reserveTools(result, input).adjustedPayback?.toFixed(1)).toBe('6.3'));
+  it('price two gives 8.5 daily items and 260 whole monthly items', () => {
+    const payoff = calculatePayoff(result, 12, 2, true);
+    expect(payoff.itemsPerDay?.toFixed(1)).toBe('8.5');
+    expect(wholeItems(payoff.itemsPerMonth ?? 0)).toBe('260');
+  });
+  it('30 percent margin needs $333.33 sales', () => expect(dollars(targetMarginSales(result, { targetMargin: 30 }).target ?? 0)).toBe('$333.33'));
+  it('45 percent margin cannot be reached', () => expect(targetMarginSales(result, { targetMargin: 45 }).target).toBeNull());
+});
