@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CalculatorFields, type Fields } from '@/components/calculator-fields';
 import { CalculatorPrintReport } from '@/components/calculator-print-report';
-import logo from '@/assets/vendycalc-logo.png.asset.json';
 import { BeforeYouBuy } from '@/components/calculator-insights';
 import { CalculatorOptions } from '@/components/calculator-options';
 import { CalculatorPayoff } from '@/components/calculator-payoff';
@@ -14,12 +13,18 @@ import { calculate, calculatePayoff, canPrintResults, example, normalizeEntry, m
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
-    { title: 'VendyCalc' },
-    { name: 'description', content: 'See what one vending machine makes and what it takes to earn back your startup cost. Free, with no sign-up.' },
-    { property: 'og:title', content: 'VendyCalc' },
-    { property: 'og:description', content: 'Know what your vending machine really earns. Calculate monthly profit, break-even sales, and startup earn-back targets.' },
+    { title: 'VendyCalc: Vending Machine Profit Calculator' },
+    { name: 'description', content: "Free vending machine profit calculator. Enter one machine's sales and costs to see profit, margin and how fast you can earn back your startup cost." },
+    { property: 'og:title', content: 'VendyCalc: Vending Machine Profit Calculator' },
+    { property: 'og:description', content: "Free vending machine profit calculator. Enter one machine's sales and costs to see profit, margin and how fast you can earn back your startup cost." },
     { property: 'og:type', content: 'website' },
+    { property: 'og:image', content: 'https://id-preview--27d0b209-fc4a-4115-b865-6c7db88e43c0.lovable.app/vendycalc-preview.png' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { property: 'og:image:alt', content: 'VendyCalc logo on a white background' },
     { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:image', content: 'https://id-preview--27d0b209-fc4a-4115-b865-6c7db88e43c0.lovable.app/vendycalc-preview.png' },
+    { name: 'twitter:image:alt', content: 'VendyCalc logo on a white background' },
   ] }),
   component: Index,
 });
@@ -43,7 +48,7 @@ function Index() {
   }
   return <>
   <div className="min-h-screen print:hidden">
-    <header className="border-b bg-card"><div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-8"><img src={logo.url} alt="VendyCalc" width={1320} height={269} fetchPriority="high" className="h-auto w-[205px] sm:w-[240px]" /><span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex"><ShieldCheck size={14} /> Free to use. No sign-up.</span></div></header>
+    <header className="border-b bg-card"><div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-5 sm:px-8"><img src="/vendycalc-logo.png" alt="VendyCalc" width={1320} height={269} fetchPriority="high" className="h-auto w-[205px] sm:w-[240px]" /><span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex"><ShieldCheck size={14} /> Free to use. No sign-up.</span></div></header>
     <main className="mx-auto max-w-[1120px] px-5 pt-6 pb-12 sm:px-8 sm:pt-8">
       <section className="mb-6">
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-[0.18em] text-primary"><span className="size-1.5 rounded-full bg-primary" /> KNOW YOUR NUMBERS</div>
@@ -70,11 +75,11 @@ function Index() {
           </div>
           <Button variant="outline" disabled={!ready || !canPrintResults(result)} onClick={() => window.print()} className="mt-4 h-11 w-full text-base"><Printer size={17} />Print / save results</Button>
           <p className="mt-2 text-sm leading-5 text-muted-foreground">Choose “Save as PDF” in your browser’s print dialog.</p>
-          <details className="mt-5 rounded-xl border bg-card p-4"><summary className="cursor-pointer text-base font-semibold">How is this calculated?</summary><div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground"><p>Monthly profit is sales minus product costs, spoilage, location commission, card processing, included sales tax when enabled, and fixed monthly costs. Startup costs are separate.</p><p>Costs that rise with sales combine your product and spoilage rates, location commission, card processing on the cashless share of sales, and included sales tax when enabled.</p><p>Your earn-back target covers fixed monthly costs plus an equal share of the remaining startup cost each month. Already earned back reduces that remaining balance, never below zero. We divide that total by the share of each sale left after costs that rise with sales.</p><p>Sales to cover monthly costs use the same calculation without startup costs. Earn-back time uses your entered monthly profit to estimate how long the remaining startup cost takes to recover.</p><p>Reserve savings are separate from expenses; until the goal is reached, we subtract your monthly set-aside only when showing available profit and its earn-back time.</p><p>The budget check compares your starting budget with startup costs plus the reserve goal, not with how much startup cost you have earned back.</p><p>Items a day divide the target by the average item price and 30.4 days. These are estimates, not guarantees.</p></div></details>
+          <details className="mt-5 rounded-xl border bg-card p-4"><summary className="cursor-pointer text-base font-semibold">How is this calculated?</summary><div className="mt-4 space-y-3 text-base leading-7 text-muted-foreground"><p>Monthly profit is sales minus product costs, spoilage, location commission, card processing, included sales tax when enabled, and fixed monthly costs. Startup costs are separate.</p><p>Costs that rise with sales combine your product and spoilage rates, location commission, card processing on the cashless share of sales, and included sales tax when enabled.</p><p>Your earn-back target covers fixed monthly costs plus an equal share of the remaining startup cost each month. Already earned back reduces that remaining balance, never below zero. We divide that total by the share of each sale left after costs that rise with sales.</p><p>Sales to cover monthly costs use the same calculation without startup costs. Earn-back time uses your entered monthly profit to estimate how long the remaining startup cost takes to recover.</p><p>Reserve savings are separate from expenses; until the goal is reached, we subtract your monthly set-aside only when showing available profit and its earn-back time.</p><p>The budget check compares your starting budget with startup costs plus the reserve goal, not with how much startup cost you have earned back.</p><p>First-month cash includes sales tax when the tax option is on.</p><p>Items a day divide the target by the average item price and 30.4 days. These are estimates, not guarantees.</p></div></details>
           <div className="mt-4 flex gap-2.5 px-1"><Info size={14} className="mt-0.5 shrink-0 text-muted-foreground" /><p className="text-sm leading-5 text-muted-foreground">Estimates only. Excludes income taxes. Use the sales tax option if your sales include tax.</p></div>
         </aside>
       </div>
-      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground"><span>One machine. Clear numbers. Better decisions.</span><span>Made for the people keeping things stocked.</span></footer>
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t pt-6 text-sm text-muted-foreground"><span>One machine. Clear numbers. Better decisions.</span><span>Made for the people keeping things stocked.</span><span>Your entries aren't saved. Estimates only.</span></footer>
     </main>
   </div>
   <CalculatorPrintReport payoff={payoff} price={price} values={values} result={result} name={name} isExample={isExample} missing={missing} />

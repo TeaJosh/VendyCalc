@@ -24,7 +24,7 @@ export function calculate(input: CalculatorInput) {
   const remainingStartup = Math.max(0, startup - n('earnedBack'));
   const maxCommission = sales > 0 ? (sales - product - spoilage - processing - tax - monthlyCosts - n('targetProfit')) / sales : null;
   const expenses = [{ label: 'Sales tax', amount: tax }, { label: 'Product cost', amount: product }, { label: 'Spoilage', amount: spoilage }, { label: 'Location commission', amount: commission }, { label: 'Card processing', amount: processing }, ...monthlyItems.map(([key, label]) => ({ label, amount: n(key) }))].filter(item => item.amount > 0).sort((a,b) => b.amount - a.amount);
-  return { sales, tax, taxRate, remainingStartup, maxCommission, profitPerVisit: n('visits') > 0 ? profit / n('visits') : null, profitPerHour: n('hours') > 0 ? profit / n('hours') : null, product, spoilage, commission, processing, monthlyCosts, costs, profit, margin: sales > 0 ? profit / sales : 0, yearly: profit * 12, variableRate, breakEven: variableRate >= 1 ? null : monthlyCosts / (1 - variableRate), startup, payback: profit <= 0 ? null : remainingStartup / profit, firstMonthCash: startup + monthlyCosts + commission + processing, expenses };
+  return { sales, tax, taxRate, remainingStartup, maxCommission, profitPerVisit: n('visits') > 0 ? profit / n('visits') : null, profitPerHour: n('hours') > 0 ? profit / n('hours') : null, product, spoilage, commission, processing, monthlyCosts, costs, profit, margin: sales > 0 ? profit / sales : 0, yearly: profit * 12, variableRate, breakEven: variableRate >= 1 ? null : monthlyCosts / (1 - variableRate), startup, payback: profit <= 0 ? null : remainingStartup / profit, firstMonthCash: startup + monthlyCosts + commission + processing + tax, expenses };
 }
 export type CalculatorResult = ReturnType<typeof calculate>;
 export const dollars = (value: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Object.is(value, -0) ? 0 : value);
@@ -120,12 +120,16 @@ export function improvementGains(result: CalculatorResult, input: CalculatorInpu
 }
 /** Comma-friendly editing keeps blanks and incomplete decimals intact. */
 export function normalizeEntry(raw: string, percent = false): string {
-  const value = raw.replace(/,/g, '');
-  if (value === '') return '';
-  if (!/^-?\d*\.?\d*$/.test(value)) return '';
-  if (value === '.') return '0.';
+  const cleaned = raw.replace(/[$%\s,]/g, '').replace(/[A-Za-z]/g, '');
+  if (cleaned === '' || cleaned === '-') return '';
+  const negative = cleaned.startsWith('-');
+  const unsigned = negative ? cleaned.slice(1) : cleaned;
+  const [integer = '', ...decimals] = unsigned.split('.');
+  const value = decimals.length > 1 ? `${integer}.${decimals.join('')}` : unsigned;
+  if (!/^\d*\.?\d*$/.test(value)) return '';
+  if (value === '.') return negative ? '0' : '0.';
   const number = Number(value);
-  if (number < 0) return '0';
+  if (negative || number < 0) return '0';
   if (percent && number > 100) return '100';
   return value;
 }

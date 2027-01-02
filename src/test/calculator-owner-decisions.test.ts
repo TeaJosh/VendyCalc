@@ -56,6 +56,21 @@ describe('numeric entry and whole-item display', () => {
   it('blank and incomplete decimal remain editable', () => { expect(normalizeEntry('')).toBe(''); expect(normalizeEntry('2.')).toBe('2.'); expect(formatEntry('2.')).toBe('2.'); });
   it('negative and percentage limits still apply', () => { expect(normalizeEntry('-5')).toBe('0'); expect(normalizeEntry('120', true)).toBe('100'); });
   it('non-numbers are rejected', () => expect(normalizeEntry('bad')).toBe(''));
+  it('strips currency, percent, spaces and commas from pasted values', () => {
+    expect(normalizeEntry('$1,200')).toBe('1200');
+    expect(formatEntry(normalizeEntry('$1,200'))).toBe('1,200');
+    expect(normalizeEntry('  $1,200.50  ')).toBe('1200.50');
+    expect(normalizeEntry('12.5%', true)).toBe('12.5');
+  });
+  it('ignores letters and extra decimal points without clearing valid digits', () => {
+    expect(normalizeEntry('12a.5')).toBe('12.5');
+    expect(normalizeEntry('12.5.7')).toBe('12.57');
+    expect(normalizeEntry('12.5.')).toBe('12.5');
+  });
+  it('never leaves a lone minus sign', () => {
+    expect(normalizeEntry('-')).toBe('');
+    expect(normalizeEntry(' - ')).toBe('');
+  });
   it('required item counts round up', () => { expect(wholeItems(7.01)).toBe('8'); expect(wholeItems(7)).toBe('7'); expect(wholeItems(578.947)).toBe('579'); });
   it('money remains rounded to cents', () => expect(dollars(300)).toBe('$300.00'));
 });

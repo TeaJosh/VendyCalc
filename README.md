@@ -1,4 +1,4 @@
-# VendyCalc
+VendyCalc is a free, one-machine vending profit calculator. Run it locally with `npm install` and `npm run dev`.
 
 Implement exactly the screenshot and nothing else
 

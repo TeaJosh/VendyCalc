@@ -1,4 +1,3 @@
-import logo from '@/assets/vendycalc-logo.png.asset.json';
 import { groups, type Fields } from '@/components/calculator-fields';
 import { commissionMessage, dollars, inputNumber, percentage, resultMessages, salesScenarios, periodSummary, reserveTools, targetMarginSales, longEarnBackWarning, improvementGains, months, wholeItems, payoffComparison, type CalculatorResult, type PayoffResult } from '@/lib/vending-calculator';
 
@@ -28,10 +27,10 @@ export function CalculatorPrintReport({ values, result, name, isExample, missing
     ...(reserve.funding ? [['Monthly profit after set-aside', dollars(reserve.availableProfit)], ['Earn-back time after set-aside', result.startup === 0 ? 'Add startup costs.' : result.remainingStartup === 0 ? 'Startup cost earned back' : reserve.adjustedPayback === null ? 'Does not earn back startup cost.' : months(reserve.adjustedPayback)]] : []),
   ];
   return <article className="calculator-print-report hidden print:block" aria-label="Printable calculator report">
-    <header className="report-header"><img src={logo.url} alt="VendyCalc" width={1320} height={269} /><h1>Calculator report</h1></header>
+    <header className="report-header"><img src="/vendycalc-logo.png" alt="VendyCalc" width={1320} height={269} /><h1>Calculator report</h1></header>
     {name && <p className="report-name">Machine name or location: {name}</p>}{isExample && <p>Example numbers</p>}
     <section className="report-section"><h2>Summary</h2><p className="report-profit">{summary.label} profit: {dollars(summary.profit)}</p><ReportValues rows={metrics} />
-      {messages.warning && <p>{messages.warning}</p>}<p>Profit is before income taxes and your pay unless you enter labor.</p><p>First-month cash excludes product cost and spoilage.</p>
+      {messages.warning && <p>{messages.warning}</p>}<p>Profit is before income taxes and your pay unless you enter labor.</p><p>First-month cash excludes product cost and spoilage; it includes sales tax when the tax option is on.</p>
       {reserve.active && <p>Reserve cash is separate from expenses and does not change profit or sales targets.</p>}
       {reserve.budgetBalance !== null && <p>Earning back startup costs is not the same as earning back your whole budget.</p>}
       <p>The most you can pay the location and still reach your target profit.</p>

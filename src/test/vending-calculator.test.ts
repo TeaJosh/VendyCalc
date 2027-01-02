@@ -111,6 +111,11 @@ describe('owner tools and optional sales tax', () => {
     expect(calculate({ ...taxExample, taxShare: '' }).tax).toBe(0);
   });
   it('sales excluding tax deduct nothing', () => expect(calculate({ ...taxExample, taxIncluded: 'no' }).profit).toBeCloseTo(266));
+  it('first-month cash includes sales tax only when it is included in sales', () => {
+    expect(calculate(ownerExample).firstMonthCash).toBe(3406);
+    expect(calculate(taxExample).firstMonthCash).toBeCloseTo(3406 + 38.596491228);
+    expect(calculate({ ...taxExample, taxIncluded: 'no' }).firstMonthCash).toBe(3406);
+  });
   it('tax increases the variable rate for targets and scenarios', () => {
     const result = calculate(taxExample);
     expect(result.variableRate).toBeCloseTo(.62 + .5 * .06875 / 1.06875);
